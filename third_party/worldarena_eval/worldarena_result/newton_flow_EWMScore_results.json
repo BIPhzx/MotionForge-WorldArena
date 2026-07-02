@@ -1,0 +1,22 @@
+{
+    "Model": "newton_flow",
+    "Metrics": {
+        "Image Quality": 0.5024,
+        "Aesthetic Quality": 0.4081,
+        "JEPA Similarity": 0.972,
+        "Dynamic Degree": 0.304,
+        "Flow Score": 0.1944,
+        "Motion Smoothness": 0.7101,
+        "Subject Consistency": 0.798,
+        "Background Consistency": 0.8706,
+        "Photometric Consistency": 0.2857,
+        "Interaction Quality": 0.7434,
+        "Trajectory Accuracy": 0.6297,
+        "Depth Accuracy": 0.9897,
+        "Perspectivity": 0.9534,
+        "Instruction Following": 0.827,
+        "Semantic Alignment": 0.898,
+        "Action Following": NaN,
+        "EWMScore": 63.04
+    }
+}

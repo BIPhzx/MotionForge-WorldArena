@@ -1,0 +1,38 @@
+# worldarena_metrics 全局配置（run.* 可用环境变量覆盖）
+# 已前移到 MotionForge-WorldArena 工程：env 独立 clone，资产全部拷进 hzx 工作区。
+# 原 lxy 路径见行尾注释，仅供保真对照。
+
+conda:
+  base: /cpfs01/hzx_workspace/miniconda3   # hzx conda（原 /cpfs01/lxy_workspace/miniconda3）
+  jepa: worldarena_metrics                 # clone 自 worldmodel
+  no_gt: worldarena_metrics                # evaluate 8 维 + 预处理
+  vlm: worldarena_metrics                  # VLM 3 维
+
+models_root: /data/nvme0n1/hzx_workspace/MotionForge-WorldArena/models/worldarena_eval
+# CLIP、RAFT、DINO、MUSIQ、aesthetic、Qwen3-VL 等（原 worldmodel/models）
+
+official_dataset_root: /data/nvme0n1/hzx_workspace/MotionForge-WorldArena/data/worldarena_track1
+# Track 1 测试集（首帧 + 指令）
+
+run:
+  video_dir: /cpfs01/lxy_workspace/nvme/worldmodel/Gen/LXY2_WorldModel_eval/LXY2_WorldModel_test
+  # ^ 默认指向 lxy 现成提交包，仅用于保真冒烟；我们的 ckpt 评测由 score_ckpt_11dim.sh 经 env 覆盖
+  eval_root: /data/nvme0n1/hzx_workspace/MotionForge-WorldArena/outputs/eval/wa11_repro
+  model_name: lxy2_worldmodel
+  gpu_eval: 0
+  gpu_vlm: 7
+  episodes: "1-1000"                        # 如 "1-1000" 或 "1,3,5"
+  skip_sam3_no_gt: true                     # no_gt 跳过 SAM3，加速评测
+  skip_sam3_with_gt: false
+  target_size: [640, 480]                   # 建议分辨率，预处理暂未读取
+  smoke_eval_root: /data/nvme0n1/hzx_workspace/MotionForge-WorldArena/outputs/eval/wa11_smoke
+  smoke_episodes: "1-2"
+
+third_party: /data/nvme0n1/hzx_workspace/MotionForge-WorldArena/third_party/worldarena_eval/upstream/WorldArena/third_party
+# 官方内嵌权重（VFIMamba、SEA-RAFT）
+
+upstream_root: /data/nvme0n1/hzx_workspace/MotionForge-WorldArena/third_party/worldarena_eval/upstream
+# 官方 evaluate / preprocess 代码根目录（原 worldmodel/WorldArena_eval/video_quality）
+
+vlm_model: /data/nvme0n1/hzx_workspace/MotionForge-WorldArena/models/worldarena_eval/Qwen3-VL-8B-Instruct
+# Qwen3-VL 本地路径

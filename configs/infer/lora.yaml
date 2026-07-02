@@ -1,0 +1,13 @@
+# LoRA inference — same as raw_baseline but with a trained adapter.
+model_name: LoraWan
+local_model_path: ./models
+lora_path: ./ckpt/stage1/best.safetensors   # set to chosen checkpoint
+instruction_variant: 0
+num_output_frames: 121
+size: [640, 480]
+fps: 24
+num_inference_steps: 50
+cfg_scale: 5.0
+sigma_shift: 5.0
+negative_prompt: ""
+seed: 1

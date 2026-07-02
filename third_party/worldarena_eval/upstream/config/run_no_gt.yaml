@@ -1,0 +1,19 @@
+# WorldArena 无-GT 八维评测的运行参数（由 scripts/run_worldarena_no_gt*.sh 读取）
+# 修改本文件即可，无需改 shell 或 Python 业务代码。
+#
+# 环境变量可临时覆盖（优先级高于本文件）：
+#   WORLDARENA_CUDA_VISIBLE_DEVICES  — 仅暴露给本脚本的物理 GPU，如 "0,1"
+#   WORLDARENA_NPROC                 — torchrun 进程数
+#   WORLDARENA_RUN_CONFIG            — 使用其它 YAML 路径（默认见下）
+
+# 仅使用这些物理 GPU（逗号分隔）；其它卡对本进程不可见
+cuda_visible_devices: "0,1"
+
+# torchrun 进程数，应与上面可见卡数量一致
+nproc: 2
+
+# true：跳过 video_resize（数据已是 640×480 时）
+skip_video_resize: false
+
+# true：单进程 python evaluate.py，不调 torchrun（调试用）
+single_gpu_python: false

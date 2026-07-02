@@ -1,0 +1,14 @@
+# 依赖 GT 视频/深度/轨迹的官方指标（evaluate.py + JEDi）
+# 不含 action_following
+
+evaluate_py:
+  core:                    # 官方 EWM 需 GT 子集
+    - trajectory_accuracy
+    - depth_accuracy
+    - semantic_alignment
+  reference:               # 参考指标，非 EWM 核心 16 项
+    - psnr
+    - ssim
+
+jepa:
+  - jepa_similarity        # 单独脚本 JEDi/batch.py，需 GT mp4

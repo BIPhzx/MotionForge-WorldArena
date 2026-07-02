@@ -1,0 +1,9 @@
+# best-of-N submission (v2 §8.3, D9-D10). Single instruction; spend the saved
+# budget on N candidates instead of instruction variants.
+base_config: configs/infer/lora.yaml
+n_candidates: 4             # N=3-6
+vary: seed                  # vary seed (and/or cfg/sigma) across candidates
+seeds: [1, 2, 3, 4]
+# Selection proxy is motion-dominant; NOT the official extractor (anti-overfit).
+selection:
+  weights: { motion: 0.6, controllability: 0.4 }

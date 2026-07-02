@@ -1,0 +1,22 @@
+{
+    "Model": "NEWTON_WoW",
+    "Metrics": {
+        "Image Quality": 0.4848,
+        "Aesthetic Quality": 0.3774,
+        "JEPA Similarity": 0.5103,
+        "Dynamic Degree": 0.3684,
+        "Flow Score": 0.2601,
+        "Motion Smoothness": 0.7002,
+        "Subject Consistency": 0.7809,
+        "Background Consistency": 0.8653,
+        "Photometric Consistency": 0.2499,
+        "Interaction Quality": 0.681,
+        "Trajectory Accuracy": 0.1587,
+        "Depth Accuracy": 0.8523,
+        "Perspectivity": 0.887,
+        "Instruction Following": 0.7486,
+        "Semantic Alignment": 0.883,
+        "Action Following": NaN,
+        "EWMScore": 55.05
+    }
+}

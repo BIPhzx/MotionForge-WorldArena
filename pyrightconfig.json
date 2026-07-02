@@ -1,0 +1,18 @@
+{
+    // Vendored packages are put on sys.path at runtime by motionforge/__init__.py,
+    // which Pylance/pyright can't execute. Mirror those sys.path entries here so
+    // `import diffsynth` / `import WorldArena` / `import VFIMamba` resolve and
+    // go-to-definition works. Paths are relative to this file (repo root).
+    "extraPaths": [
+        "third_party",
+        "third_party/worldarena_metrics",
+        "third_party/worldarena_metrics/WorldArena/third_party"
+    ],
+    // Vendored upstream + legacy checkouts: keep them importable (above) for type
+    // resolution, but don't report diagnostics inside their code — they are not
+    // ours to lint/fix. Only motionforge/ is type-checked.
+    "ignore": [
+        "third_party",
+        "refs"
+    ]
+}

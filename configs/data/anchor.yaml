@@ -1,0 +1,20 @@
+# Dynamic quality anchor — Wan2.2 self-distillation (v2 §5.2).
+# Motion-biased buckets (value = #prompts). Keep table-manipulation ~20% so
+# RoboTwin doesn't pull the anchor static.
+buckets:
+  high_dynamic_human_action: 180
+  animal_running_swimming: 150
+  vehicle_traffic_motion: 120
+  camera_push_pull_pan_orbit: 180
+  natural_dynamics_wind_wave_fire_water: 120
+  tabletop_arm_manipulation: 150     # the "bridge" to RoboTwin, ~20%
+  ball_sports_scenes: 100
+gen:
+  num_frames: 121
+  height: 480
+  width: 832
+  cfg_scale: 5.0
+  num_inference_steps: 50
+  fps: 15
+out_dir: ./data/anchor
+metadata_csv: ./data/metadata/quality_anchor.csv

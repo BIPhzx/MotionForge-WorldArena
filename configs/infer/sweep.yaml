@@ -1,0 +1,8 @@
+# cfg_scale x sigma_shift joint sweep (v2 §8.1, D7-D8).
+# Grid is intentionally small; score each cell offline on the GT-val subset and
+# pick the Motion x instruction sweet spot.
+base_config: configs/infer/lora.yaml
+grid:
+  cfg_scale: [4.0, 5.0, 6.0, 7.0]
+  sigma_shift: [3.0, 5.0, 7.0]
+eval_subset: ./data/gt_val   # score on a subset to keep it cheap

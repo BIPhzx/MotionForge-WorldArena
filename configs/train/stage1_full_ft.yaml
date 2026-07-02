@@ -1,0 +1,61 @@
+# Stage-1 FULL-PARAMETER fine-tune of Wan2.2-TI2V-5B (the whole DiT, no LoRA).
+#
+# Rationale (CLAUDE.md): the 5B+LoRA line is capacity-bound — Instruction
+# Following / Interaction Quality are the only dims with real headroom and they
+# need more capacity + data than a LoRA can express. This run unfreezes the whole
+# DiT and trains on the combined RoboTwin set (in-domain clean50 + the 50x500
+# randomized scale lever).
+#
+# Launch (ZeRO-2 — params replicated, fits 5B on a 141GB H200, no ZeRO-3 save
+# deadlock):
+#   CONFIG=configs/train/stage1_full_ft.yaml \
+#   ACCEL_CONFIG=env/accelerate/zero2.yaml \
+#   bash scripts/train/full_ft.sh            # or scripts/train/stage1.sh
+#
+# Each checkpoint is the FULL DiT (~10GB bf16). Eval it with
+#   build_pipeline(..., full_dit_ckpt=ckpt/stage1_full_ft/step-XXXX.safetensors)
+
+# --- model / weights ---
+local_model_path: models            # resolves models/Wan-AI/Wan2.2-TI2V-5B
+extra_inputs: input_image           # TI2V-5B conditions on the first frame
+
+# --- FULL-FT switch (this is what makes it full-parameter, not LoRA) ---
+trainable_models: dit               # freeze_except(["dit"]) -> whole DiT trains
+lora_base_model:                    # null -> NO LoRA injected (pure full-FT).
+                                    # MUST stay empty: setting it would stack a
+                                    # LoRA on top of the already-trainable DiT.
+
+# --- data: combined clean50 (2025, in-domain) + randomized500 (22275, scale) ---
+#   = 24300 rows. NOTE the 11:1 randomized:clean tilt — randomized is a visual
+#   domain shift vs the fixed-scene test (see memory robotwin-dataset-prep). If
+#   it pulls scores off-distribution, upweight clean (duplicate its rows in the
+#   CSV, or build a clean-only repeat) rather than bumping global dataset_repeat.
+dataset_base_path: ./data
+dataset_metadata_path: data/robotwin_combined/meta/metadata_stage1.csv
+data_file_keys: image,video
+dataset_repeat: 1
+dataset_num_workers: 8
+
+num_frames: 121
+height: 480
+width: 640
+
+# --- optimization: full-FT wants a much lower LR than LoRA (1e-4) to avoid
+#     wrecking the pretrained dynamics. 1e-5 matches DiffSynth's full-FT default.
+#     Intermediate ckpts (save_steps) let us pick the peak on the held-out val /
+#     full test set before it drifts. ---
+learning_rate: 1.0e-5
+weight_decay: 0.01
+num_epochs: 20
+batch_size: 1
+gradient_accumulation_steps: 1      # keep =1: must match zero2.yaml's deepspeed
+                                    # gradient_accumulation_steps or DeepSpeed errors.
+
+# Full backward through the whole 5B DiT — checkpoint activations for headroom.
+# Turn OFF for ~30% more throughput if 141GB has room (LoRA ran it off at 121f).
+use_gradient_checkpointing: true
+
+# --- checkpointing (each file ~10GB; prune as you go) ---
+output_path: ckpt/stage1_full_ft
+save_steps: 1000
+remove_prefix_in_ckpt: pipe.dit.    # strip -> keys match pipe.dit (drop-in DiT)

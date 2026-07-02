@@ -1,0 +1,19 @@
+# Stage-2 LoRA (conditional) — lift Controllability (IF/SA) to 88+ WITHOUT
+# dropping Motion (v2 §6.3). Differential training on counterfactual (B) data.
+preset_lora_path: ./ckpt/stage1/best.safetensors
+trainable_models: dit
+lora_base_model: dit
+lora_rank: 16
+learning_rate: 1.0e-4
+num_epochs: 4
+num_frames: 121
+height: 480
+width: 832
+dataset_metadata_path: ./data/metadata/stage2.csv
+data_file_keys: "image,video"
+extra_inputs: "input_image"
+output_path: ./ckpt/stage2
+save_steps: 500
+use_gradient_checkpointing: true
+accelerate_config: env/accelerate/zero2.yaml
+# Guard: monitor Flow/Dynamic every checkpoint; do not trade Motion for IF/SA.

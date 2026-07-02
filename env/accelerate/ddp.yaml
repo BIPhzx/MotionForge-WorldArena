@@ -1,0 +1,18 @@
+# Multi-GPU DDP, bf16. Stage-1 LoRA on Wan2.2-TI2V-5B is light (few trainable
+# params) and an H200 (141GB) holds a full bf16 replica + gradient checkpointing
+# comfortably, so plain DDP is enough — no ZeRO sharding needed. Use zero2.yaml /
+# zero3.yaml (via ACCEL_CONFIG=...) only if you hit OOM. Override the GPU count
+# with `accelerate launch --num_processes N`.
+compute_environment: LOCAL_MACHINE
+distributed_type: MULTI_GPU
+mixed_precision: bf16
+num_machines: 1
+num_processes: 8
+gpu_ids: all
+machine_rank: 0
+main_training_function: main
+rdzv_backend: static
+same_network: true
+tpu_use_cluster: false
+tpu_use_sudo: false
+use_cpu: false

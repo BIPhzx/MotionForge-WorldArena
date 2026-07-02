@@ -1,0 +1,22 @@
+{
+    "Model": "LXY2_WorldModel",
+    "Metrics": {
+        "Image Quality": 0.4555,
+        "Aesthetic Quality": 0.3639,
+        "JEPA Similarity": 0.4793,
+        "Dynamic Degree": 0.4166,
+        "Flow Score": 0.3354,
+        "Motion Smoothness": 0.7367,
+        "Subject Consistency": 0.766,
+        "Background Consistency": 0.8701,
+        "Photometric Consistency": 0.2008,
+        "Interaction Quality": 0.6272,
+        "Trajectory Accuracy": 0.1471,
+        "Depth Accuracy": 0.8429,
+        "Perspectivity": 0.8472,
+        "Instruction Following": 0.664,
+        "Semantic Alignment": 0.8818,
+        "Action Following": NaN,
+        "EWMScore": 53.97
+    }
+}

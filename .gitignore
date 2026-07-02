@@ -1,0 +1,52 @@
+# Editor (local-only; Pylance config lives in pyrightconfig.json instead)
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.ipynb_checkpoints/
+
+# Large runtime artifacts (kept out of git; .gitkeep preserves the dir)
+/models/*
+!/models/.gitkeep
+/data/*
+!/data/.gitkeep
+/ckpt/*
+!/ckpt/.gitkeep
+/outputs/*
+!/outputs/.gitkeep
+
+# Stray generated media / weights at repo root
+/*.mp4
+/*.safetensors
+/*.pth
+
+# Local dev worklog / scratch notes — not uploaded; delete anytime (rm -rf notes/).
+/notes/
+
+# Upstream read-only checkouts (carry their own nested .git). Everything the
+# code imports is vendored under third_party/; refs/ is kept locally only and
+# deleted once vendoring is confirmed. Not uploaded to GitHub.
+/refs/
+
+# Vendored third_party/: keep the CODE, drop downloaded model weights / datasets /
+# runtime artifacts. GitHub rejects >100MB files; worldarena_eval/upstream alone is
+# ~24GB (JEDi vith16.pth.tar 9.9GB×2, VFIMamba.pkl, Tartan, datasets). These are
+# re-downloadable at setup time; only the code is version-controlled.
+third_party/**/*.pth
+third_party/**/*.pth.tar
+third_party/**/*.pt
+third_party/**/*.pkl
+third_party/**/*.safetensors
+third_party/**/*.bin
+third_party/**/*.ckpt
+third_party/**/*.onnx
+third_party/**/*.h5
+third_party/**/*.tar
+third_party/worldarena_eval/upstream/data/
+third_party/worldarena_eval/output/
+third_party/worldarena_eval/logs/

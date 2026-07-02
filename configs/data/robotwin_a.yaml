@@ -1,0 +1,7 @@
+# RoboTwin domain data (A) — domain adaptation base (v2 §5.1 A).
+# Static episodes MUST be filtered (they collapse Dynamic Degree).
+robotwin_dir: ./data/robotwin_clean50
+num_frames: 121
+static_filter:
+  flow_threshold: null      # tune against motionforge.eval.motion; drop below this
+out_metadata_csv: ./data/metadata/robotwin_a.csv

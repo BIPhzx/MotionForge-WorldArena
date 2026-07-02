@@ -1,0 +1,19 @@
+# 不依赖 GT 视频/深度的官方指标（evaluate.py + VLM_judge.py）
+# 不含 action_following
+
+evaluate_py:
+  default:
+    - aesthetic_quality
+    - image_quality
+    - subject_consistency
+    - background_consistency
+    - dynamic_degree
+    - flow_score
+    - photometric_smoothness
+  optional:
+    - motion_smoothness   # 需 mamba_ssm + VFIMamba
+
+vlm_judge:
+  - interaction_quality
+  - perspectivity
+  - instruction_following

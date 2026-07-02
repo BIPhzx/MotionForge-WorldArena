@@ -1,0 +1,38 @@
+# Full-data high-capacity run: does rank-128 LoRA GENERALIZE to held-out
+# episodes (not just memorize)? rank-128 reproduced 8 memorized clips cleanly
+# (ceiling passed) — now train on all 2025 clips, long, keeping intermediate
+# checkpoints, and eval on the held-out val split to find where it peaks before
+# overfitting. Instruction paraphrase augmentation (100 seen phrasings/episode)
+# is ON by default (dataset reads the `instr` column).
+
+local_model_path: models
+extra_inputs: input_image
+# trainable_models UNSET -> LoRA-only.
+
+# --- LoRA: high capacity (rank-128 represented the task in the ceiling test) ---
+lora_base_model: dit
+lora_target_modules: q,k,v,o,ffn.0,ffn.2
+lora_rank: 128
+
+# --- data: full set + paraphrase augmentation (via instr column) ---
+dataset_base_path: ./data
+dataset_metadata_path: data/robotwin_clean50/meta/metadata_stage1.csv
+data_file_keys: image,video
+dataset_repeat: 1
+dataset_num_workers: 8
+
+num_frames: 121
+height: 480
+width: 640
+
+# --- optimization: long, to rule out under-training; lr matches the clean
+#     rank-128 overfit run. Intermediate ckpts let us pick the generalization
+#     sweet spot (eval on held-out val), so length is "free" beyond wall-clock. ---
+learning_rate: 1.0e-4
+num_epochs: 100
+
+use_gradient_checkpointing: false
+
+output_path: ckpt/stage1_r128_full
+save_steps: 500
+remove_prefix_in_ckpt: pipe.dit.

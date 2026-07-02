@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "motionforge"
+version = "0.1.0"
+description = "WorldArena Track-1: Wan2.2-TI2V-5B + DiffSynth LoRA light-adaptation"
+requires-python = ">=3.10"
+# Heavy ML stack (torch, accelerate, diffsynth deps, ...) is pinned in
+# env/requirements.txt. This project relies on the vendored diffsynth under
+# third_party/ (added to sys.path by motionforge/__init__.py), so diffsynth is
+# intentionally NOT a declared dependency here.
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["motionforge*"]

@@ -1,0 +1,43 @@
+# Stage-1 LoRA — domain-adapt Wan2.2-TI2V-5B on RoboTwin while preserving motion.
+# This file IS the experiment: motionforge.train.train reads it via --config and
+# every key here maps to a training arg. Edit to tweak; override one-off on the
+# CLI (e.g. `... --config this.yaml --lora_rank 24`). Copy it for a new experiment.
+#
+# Anti-motion-collapse hyper-params (low rank, lr 1e-4, <=8 epochs, repeat 1) are
+# the point: keep the base close to its pretrained dynamics and early-stop on the
+# offline Flow/Dynamic red line (see motionforge/eval/redline.py).
+
+# --- model / weights ---
+local_model_path: models            # resolves models/Wan-AI/Wan2.2-TI2V-5B
+extra_inputs: input_image           # TI2V-5B conditions on the first frame
+# trainable_models: intentionally UNSET -> None -> LoRA-only (base frozen).
+#   Setting it to "dit" would full-fine-tune the DiT. Do not.
+
+# --- LoRA ---
+lora_base_model: dit
+lora_target_modules: q,k,v,o,ffn.0,ffn.2
+lora_rank: 16                       # 16-24; low end = least disturbance to base
+
+# --- data ---
+dataset_base_path: ./data
+dataset_metadata_path: data/robotwin_clean50/meta/metadata_stage1.csv
+data_file_keys: image,video
+dataset_repeat: 1                   # 2025 clips x 8 epochs is already plenty
+dataset_num_workers: 8              # per-GPU; decode is parallel (192 cores avail)
+
+# --- video shape (match inference: run_raw_baseline.sh uses 640x480) ---
+num_frames: 121
+height: 480
+width: 640
+
+# --- optimization ---
+learning_rate: 1.0e-4
+num_epochs: 8                       # <=8, EARLY-STOP on the Flow/Dynamic red line
+use_gradient_checkpointing: false   # H200 143GB has ample headroom; off = faster
+                                    # (stores activations instead of recomputing).
+                                    # Set true only if a bigger batch/res hits OOM.
+
+# --- checkpointing ---
+output_path: ckpt/stage1
+save_steps: 500
+remove_prefix_in_ckpt: pipe.dit.

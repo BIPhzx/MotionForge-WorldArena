@@ -1,0 +1,12 @@
+# Offline EWMScore config (v2 §7). Priority order reflects what actually moves
+# the leaderboard and what is GT-free.
+priority:
+  P0: [flow_score, dynamic_degree, motion_smoothness]      # GT-free, main signal
+  P1: [instruction_following, semantic_alignment]          # GT-free, Qwen3-VL
+  P2: [aesthetic, image_quality, jepa_similarity,
+       background_consistency, photometric_consistency, subject_consistency]
+  GT_dependent: [trajectory_accuracy, depth_accuracy,
+                 perspectivity, interaction_quality]       # need GT-val
+gt_val_dir: ./data/gt_val
+# Metric implementations are wrapped from the official WorldArena metrics (do not
+# re-implement). Motion metrics are vendored under third_party/worldarena_metrics.

@@ -1,0 +1,5 @@
+# Counterfactual multi-instruction (B) — Controllability correctness (v2 §5.1 B).
+# Keep volume small (~hundreds). Same first frame, different instructions.
+n_triples: 300
+out_dir: ./data/counterfactual
+metadata_csv: ./data/metadata/counterfactual.csv

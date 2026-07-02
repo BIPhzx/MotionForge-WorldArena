@@ -1,0 +1,15 @@
+# DeepSpeed ZeRO-3, 8 GPUs single node. Use if ZeRO-2 OOMs (v2 §6.1); pair with
+# train.py --initialize_model_on_cpu (and optionally --fp8_models).
+compute_environment: LOCAL_MACHINE
+distributed_type: DEEPSPEED
+deepspeed_config:
+  zero_stage: 3
+  gradient_accumulation_steps: 1
+  gradient_clipping: 1.0
+  offload_optimizer_device: cpu
+  offload_param_device: cpu
+  zero3_init_flag: true
+mixed_precision: bf16
+num_machines: 1
+num_processes: 8
+use_cpu: false

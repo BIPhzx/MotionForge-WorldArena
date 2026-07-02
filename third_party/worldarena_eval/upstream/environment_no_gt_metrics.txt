@@ -1,0 +1,141 @@
+# WorldArena 视频测评：不依赖 GT 视频对齐的指标 — 运行环境说明
+# 路径相对于本仓库：WorldArena/video_quality/
+
+================================================================================
+一、指标范围（当前脚本 run_worldarena_no_gt.sh 使用的维度）
+================================================================================
+以下维度不要求与 GT 视频逐帧对齐（不跑 PSNR/SSIM、深度、轨迹、语义对 GT 视频、JEPA 等）：
+
+  - aesthetic_quality          美学
+  - image_quality              图像质量（MUSIQ / pyiqa）
+  - subject_consistency        主体一致性（DINO + RAFT）
+  - background_consistency     背景一致性（CLIP + RAFT）
+  - dynamic_degree             动态程度（RAFT）
+  - flow_score                 光流得分（RAFT）
+  - photometric_smoothness     光度平滑（SEA-RAFT）
+  - motion_smoothness          运动平滑（VFIMamba）
+
+说明：
+  - evaluate.py 仍会读取 config 里的 data.gt_path / gt_path 字段，但上述维度不依赖「与生成视频对齐的 GT 视频」做逐帧对比。
+  - 主程序里 device 为 CUDA，需要可用的 NVIDIA GPU 与驱动；无卡需自行改代码或环境（本文件不展开）。
+
+================================================================================
+二、Conda 虚拟环境（本项目脚本固定使用 worldmodel）
+================================================================================
+  - 环境名固定为：worldmodel（路径一般为 <conda 根>/envs/worldmodel）
+  - 安装依赖：先 conda 安装 PyTorch，再 `pip install -r WorldArena/video_quality/requirements_no_gt_subset.txt`；
+    或按行安装：`project/worldmodel/scripts/install_worldmodel_no_gt_one_by_one.sh`
+  - 跑测评：`run_worldarena_no_gt.sh`（及 `run_worldarena_no_gt_tmux.sh`）**只做评测**；**GPU / torchrun 进程数 / 是否跳过 resize** 在
+      `WorldArena/video_quality/config/run_no_gt.yaml` 中配置，由 `scripts/apply_run_no_gt_config.sh` 读入。
+    临时覆盖：在命令前设置 `WORLDARENA_CUDA_VISIBLE_DEVICES`、`WORLDARENA_NPROC`、`WORLDARENA_SKIP_VIDEO_RESIZE`、`WORLDARENA_SINGLE_GPU_PYTHON`（优先于 YAML）。
+  - 上述脚本只 conda activate worldmodel，不读取其他环境名、不与其他项目 conda 混用。
+  - Python：3.10（与当前 WorldArena 代码/依赖版本一致即可）
+  - 先安装 PyTorch（GPU 版与 CUDA 版本需匹配），再安装下面 pip 列表。
+
+PyTorch（二选一或按机器情况调整）：
+  - Conda 示例（CUDA 12.4）：
+      conda install pytorch torchvision torchaudio pytorch-cuda=12.4 -c pytorch -c nvidia
+  - 或从 PyPI 安装对应 cu12x 的 torch / torchvision / torchaudio（见 pytorch.org 说明；与 install_worldmodel_no_gt_one_by_one.sh 中 cu124 索引一致）。
+
+注意：
+  - 若 conda 安装的 torch 出现 libtorch_cpu.so 与 iJIT_NotifyEvent 相关 ImportError，多为 ITT/Intel 动态库与 MKL 组合问题，请在 **worldmodel** 环境内单独修复（例如改用 PyPI 官方 CUDA wheel），不要改其他 conda 环境。
+
+================================================================================
+三、pip 依赖（与本目录 requirements_no_gt_subset.txt 一致）
+================================================================================
+以下为「仅跑上述无 GT 维度」时的最小 pip 约束（版本以文件为准，此处为摘录）：
+
+  numpy==1.26.0
+  Pillow==11.3.0
+  PyYAML==6.0.3
+  tqdm==4.67.3
+  easydict==1.13
+  packaging==26.0
+  filelock==3.21.2
+  einops==0.8.1
+  scipy==1.15.3
+  scikit-image==0.25.2
+  matplotlib==3.10.7
+  omegaconf==2.3.0
+
+  decord==0.6.0
+  opencv-python-headless==4.10.0.84
+
+  openai-clip==1.0.1
+  timm==1.0.24
+  pyiqa==0.1.14.1
+
+  torchmetrics==1.7.1
+
+安装命令示例（在已激活的 conda env 内）：
+
+  pip install -U pip wheel
+  pip install "setuptools>=68,<81" "Jinja2>=3.1.4,<4"
+  pip install -r requirements_no_gt_subset.txt
+
+可选运维提示：
+  - 共享盘上 pip 解压 wheel 极慢、看起来像卡住时，可把 TMPDIR 指到工作区本地较快目录后再 pip，例如：
+      export TMPDIR=/path/to/fast/tmp && mkdir -p "$TMPDIR"
+
+================================================================================
+四、各指标需要的权重 / 资源（config/config.yaml 中 ckpt 段）
+================================================================================
+按维度整理（路径需改为你机器上的绝对路径；下列为「键名 → 含义」）：
+
+  aesthetic_quality
+    - clip              CLIP ViT-L-14 权重（.pt）
+    - aesthetic_head    LAION 美学头（.pth）
+
+  image_quality
+    - musiq             MUSIQ / pyiqa 预训练（.pth）
+
+  subject_consistency
+    - repo              facebookresearch/dino 代码目录（克隆的仓库路径）
+    - weight            DINO ViT-B/16 预训练（.pth）
+    - model             模型名，如 dino_vitb16
+    - raft              RAFT things 权重（raft-things.pth）
+
+  background_consistency
+    - clip              CLIP ViT-B-32（.pt）
+    - raft              RAFT things 权重
+
+  dynamic_degree
+    - raft              RAFT things 权重
+
+  flow_score
+    - raft              RAFT things 权重
+
+  photometric_smoothness
+    - cfg               SEA-RAFT 评测配置 JSON（仓库内 third_party 已带 spring-M.json）
+    - model             Tartan / SEA-RAFT 光流权重（.pth，需自行下载放置）
+
+  motion_smoothness
+    - model             VFIMamba.pkl（需自行下载放置）
+
+官方/常用下载说明见 config/config.yaml 文件末尾注释中的 URL 列表。
+
+================================================================================
+五、数据与预处理
+================================================================================
+  - config.data.val_base：预处理后的生成视频帧根目录（如 data/generated_dataset/...）。
+  - 预处理脚本：processing/preprocess_datasets.py（需 summary 等；无 GT 场景可用占位 gt_path 仅满足命名规则）。
+  - 可选步骤：processing/video_resize.py 将帧统一为 640×480（与官方流程一致）。
+
+================================================================================
+六、运行时的环境变量与其它脚本
+================================================================================
+  - PYTHONPATH：需包含本目录 video_quality（例如 export PYTHONPATH="$(pwd):$PYTHONPATH"）。
+  - 若整条流水线里包含 detection_tracking（SAM3），无 GT 跑分可跳过以省权重与时间：
+      export WORLDARENA_SKIP_SAM3=1
+    （run_evaluation.sh 已支持；直接只跑 evaluate.py 则不会触发 SAM3。）
+  - 安装依赖时勿并行多个 pip：若使用 `install_worldmodel_no_gt_one_by_one.sh`，其使用
+      project/worldmodel/.worldmodel_install.lock（flock）排队；`run_worldarena_no_gt*.sh` 不再触发安装。
+  - 评测入口示例：
+      python evaluate.py --dimension aesthetic_quality image_quality ... \
+        --config ./config/config.yaml --overwrite
+
+================================================================================
+七、明确不在此「无 GT 子集」内的依赖（完整 requirements.txt 才有）
+================================================================================
+完整版 requirements.txt 还包含 SAM3、mmdet、xformers 等，用于需要检测/轨迹/VLM 的维度。
+仅跑本节所列八个维度时，不必安装整份 requirements.txt，以减少冲突与体积。

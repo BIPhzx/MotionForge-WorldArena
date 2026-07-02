@@ -1,0 +1,31 @@
+# MotionForge environment (Python 3.10, CUDA 12.8, verified working).
+#
+# diffsynth is the VENDORED copy under refs/FlowWAM_WorldArena (added to sys.path
+# by motionforge/__init__.py) — do NOT pip-install a different diffsynth.
+#
+# Reproduce the env (this exact sequence was used to build `motionforge`):
+#
+#   conda create -y -n motionforge python=3.10
+#   conda activate motionforge
+#
+#   # 1) torch for CUDA 12.8 (driver/nvcc 12.8) — installs torch 2.11+cu128
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+#
+#   # 2) vendored stack (authoritative dep list; pins numpy<2, pulls sapien etc.)
+#   #    aliyun mirror used because the default tsinghua mirror had SSL issues.
+#   pip install -i https://mirrors.aliyun.com/pypi/simple/ -r refs/FlowWAM_WorldArena/requirements.txt
+#
+#   # 3) this package (editable; no extra deps)
+#   pip install -e .
+#
+# Optional, NOT installed by default (slow source build on torch 2.11; not needed
+# for the raw baseline — diffsynth falls back to torch SDPA, and the baseline is
+# data-parallel rather than xfuser USP). Add when training / USP needs them:
+#   pip install flash-attn --no-build-isolation
+#   pip install xfuser
+#
+# Weights (separate from pip):
+#   modelscope download --model Wan-AI/Wan2.2-TI2V-5B --local_dir ./models/Wan2.2-TI2V-5B
+#
+# The package list itself lives in refs/FlowWAM_WorldArena/requirements.txt — this
+# file is intentionally instructions, not a duplicated pin list, to avoid drift.

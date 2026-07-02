@@ -1,0 +1,13 @@
+# Raw Wan2.2-TI2V-5B zero-shot baseline (v2 §8.1 defaults).
+model_name: RawWan
+local_model_path: ./models
+lora_path: null            # raw baseline = no adaptation
+instruction_variant: 0     # single instruction (Action Following removed)
+num_output_frames: 121
+size: [640, 480]           # width, height (both multiples of 16)
+fps: 24
+num_inference_steps: 50
+cfg_scale: 5.0             # motion/instruction knob (baseline = default)
+sigma_shift: 5.0          # dynamic-strength knob (baseline = default)
+negative_prompt: ""
+seed: 1

@@ -1,0 +1,36 @@
+# CEILING PROBE — hard-overfit 8 episodes to test whether a first-frame+text LoRA
+# can represent RoboTwin manipulation AT ALL. High capacity (rank 128) + heavy
+# repeat so the model sees these 8 clips thousands of times; then generate on the
+# SAME 8 (train=test) and compare to GT. If it can't even reproduce memorized
+# clips -> the approach is fundamentally insufficient. If it can -> earlier
+# failures were capacity/generalization, not the architecture.
+
+local_model_path: models
+extra_inputs: input_image
+# trainable_models UNSET -> LoRA-only.
+
+# --- LoRA: crank capacity for the ceiling test ---
+lora_base_model: dit
+lora_target_modules: q,k,v,o,ffn.0,ffn.2
+lora_rank: 128
+
+# --- data: 8 episodes, repeated hard ---
+dataset_base_path: ./data
+dataset_metadata_path: data/robotwin_clean50/meta/overfit8.csv
+data_file_keys: image,video
+dataset_repeat: 100          # 8 x 100 = 800 samples/epoch
+dataset_num_workers: 8
+
+num_frames: 121
+height: 480
+width: 640
+
+# --- optimization: memorize fast ---
+learning_rate: 1.0e-4
+num_epochs: 6                # ~800/ (gpus) steps/epoch; watch loss crater
+
+use_gradient_checkpointing: false
+
+output_path: ckpt/overfit8
+save_steps: 100
+remove_prefix_in_ckpt: pipe.dit.

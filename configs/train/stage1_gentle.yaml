@@ -1,0 +1,38 @@
+# Stage-1 LoRA — GENTLE variant. Diagnostic after the baseline (lr 1e-4, 8ep)
+# over-adapted: motion got busier but incoherent (multiplying/morphing grippers),
+# coherence degraded monotonically with training (step-500 cleaner than step-2032).
+# Hypothesis: lr 1e-4 pushes the base off-manifold. Here we adapt 3x gentler and
+# checkpoint every 50 steps to find the coherent sweet spot in the EARLY arc.
+
+# --- model / weights ---
+local_model_path: models
+extra_inputs: input_image
+# trainable_models UNSET -> None -> LoRA-only.
+
+# --- LoRA (same capacity as baseline; only lr changes, to isolate its effect) ---
+lora_base_model: dit
+lora_target_modules: q,k,v,o,ffn.0,ffn.2
+lora_rank: 16
+
+# --- data ---
+dataset_base_path: ./data
+dataset_metadata_path: data/robotwin_clean50/meta/metadata_stage1.csv
+data_file_keys: image,video
+dataset_repeat: 1
+dataset_num_workers: 8
+
+# --- video shape (match inference) ---
+num_frames: 121
+height: 480
+width: 640
+
+# --- optimization (THE change: 3x gentler lr, shorter) ---
+learning_rate: 3.0e-5
+num_epochs: 4
+
+use_gradient_checkpointing: false
+
+# --- checkpointing (frequent, to catch the coherent early sweet spot) ---
+output_path: ckpt/stage1_gentle
+save_steps: 50
+remove_prefix_in_ckpt: pipe.dit.
